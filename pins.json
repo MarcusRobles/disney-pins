@@ -1,8 +1,34 @@
 {
-  "fields": [
-    { "id": "collection", "name": "Collection", "type": "text" },
-    { "id": "year", "name": "Year", "type": "number" }
-  ],
-  "boards": [],
-  "pins": []
+ "fields": [
+  {
+   "id": "collection",
+   "name": "Collection",
+   "type": "text"
+  },
+  {
+   "id": "year",
+   "name": "Year",
+   "type": "number"
+  }
+ ],
+ "boards": [
+  {
+   "id": "my67sp03x91w",
+   "name": "Muppets",
+   "color": "navy"
+  }
+ ],
+ "pins": [
+  {
+   "id": "my67sp03emzf",
+   "added": "2026-12-27",
+   "name": "Miss Piggy",
+   "board": "my67sp03x91w",
+   "fields": {
+    "collection": "Enchanted ensemble",
+    "year": "2026"
+   },
+   "photo": "photos/my67sp03emzf-my67sp03.jpg"
+  }
+ ]
 }
