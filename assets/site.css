@@ -30,7 +30,7 @@ section{margin-top:1.75rem}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:1.4rem 1.2rem}
 .slot{aspect-ratio:1;display:grid;place-items:center}
 .slot:not(.full)::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brass);opacity:.75}
-.slot img{width:100%;height:100%;object-fit:cover;border-radius:5px;box-shadow:0 2px 3px rgb(0 0 0/.4)}
+.slot img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:5px;box-shadow:0 2px 3px rgb(0 0 0/.4)}
 .big{padding:1.5rem 1.2rem 1.7rem}
 .big .note{color:rgb(255 255 255/.85)}
 .big select{background:rgb(0 0 0/.22);border-color:rgb(255 255 255/.4);color:#fff}.big option{color:#182536;background:#fff}
