@@ -69,3 +69,15 @@ input:checked+.swatch{outline:3px solid var(--brass);outline-offset:2px}input:fo
 ol{padding-left:1.3rem;margin:0 0 1rem}ol li{margin-bottom:.45rem}
 #viewBody>img{display:block;width:100%;max-height:55dvh;object-fit:contain;border-radius:8px;margin-bottom:1rem}
 dl{margin:0 0 1.2rem}dl div{display:flex;gap:1rem;padding:.55rem 0;border-bottom:1px solid var(--line)}dt{flex:0 0 7.5rem;color:var(--soft);overflow-wrap:anywhere}dd{margin:0;overflow-wrap:anywhere}
+/* tags */
+.tagField{margin-bottom:.9rem}#pinFields .tagField label{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.35rem 0}
+.chip{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 .9rem;border:0;border-radius:22px;background:var(--act);color:var(--actInk);font-weight:600;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+.options{margin-top:.3rem;max-height:15rem;overflow:auto;border:2px solid var(--line);border-radius:8px;background:var(--card)}
+.options div{padding:.65rem .85rem;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+.options div+div{border-top:1px solid var(--line)}
+.options [aria-selected=true]{background:light-dark(#dfe9f3,#33455c)}
+.options .new{font-weight:600}
+.tagField .note{margin:.3rem 0 0}.tagField .note:empty{display:none}
+.tagList{margin-bottom:1.2rem}.tagList h3{margin:0 0 .6rem;font-size:1.15rem}
+.tagRow{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:.7rem;margin-bottom:.5rem}

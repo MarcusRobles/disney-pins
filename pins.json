@@ -1,6 +1,11 @@
 {
  "fields": [
   {
+   "id": "franchise",
+   "name": "Franchise or movie",
+   "type": "tag"
+  },
+  {
    "id": "collection",
    "name": "Collection",
    "type": "text"
@@ -30,5 +35,8 @@
    },
    "photo": "photos/my67sp03emzf-my67sp03.jpg"
   }
- ]
+ ],
+ "tags": {
+  "franchise": []
+ }
 }

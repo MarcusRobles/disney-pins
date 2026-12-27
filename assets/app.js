@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k != null)); return e; };
 const FELTS = { navy: "Navy", teal: "Teal", plum: "Plum", red: "Red", green: "Green", gold: "Gold" };
-const TYPES = { text: "Text", number: "Number", yesno: "Yes or no" };
+const TYPES = { text: "Text", number: "Number", yesno: "Yes or no", tag: "Tag list" };
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const fold = s => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").replace(/[’‘]/g, "'").toLowerCase();
 const count = n => n + (n === 1 ? " pin" : " pins");
@@ -11,7 +11,13 @@ let data = null, filters = {}, sort = "new";
 const fresh = {}; // photos saved in this visit, shown before GitHub publishes them
 const board = id => data.boards.find(b => b.id === id);
 const openBoard = () => data && board(location.hash.slice(1));
-const value = (pin, f) => pin.fields?.[f.id] ?? "";
+// Tag fields store tag ids, and data.tags holds each field's list of names, so a rename reaches every pin.
+const tagsOf = (d, id) => (d.tags ??= {})[id] ??= [];
+const names = (pin, f) => (pin.fields?.[f.id] || []).map(id => tagsOf(data, f.id).find(t => t.id === id)?.name).filter(Boolean).sort(byName);
+const value = (pin, f) => f.type === "tag" ? names(pin, f).join(", ") : pin.fields?.[f.id] ?? "";
+const values = (pin, f) => f.type === "tag" && names(pin, f).length ? names(pin, f) : [value(pin, f)];
+// "The Muppets", "muppets" and "Muppets!" all count as the same tag.
+const tagKey = s => { const k = fold(s).replace(/&/g, " and ").trim().replace(/^the\s+/, "").replace(/[^\p{L}\p{N}]/gu, ""); return k || fold(s).trim(); };
 const small = path => path.replace("photos/", "photos/small/");
 const nextColor = () => Object.keys(FELTS)[data.boards.length % 6];
 
@@ -53,7 +59,7 @@ function draw() {
   const active = data.fields.filter(f => filters[f.id]);
   const found = inView.filter(p => {
     const text = fold([p.name, board(p.board)?.name, ...data.fields.map(f => f.type === "yesno" ? (value(p, f) === "Yes" ? f.name : "") : value(p, f))].join(" "));
-    return words.every(w => text.includes(w)) && active.every(f => filters[f.id] === "none" ? value(p, f) === "" : filters[f.id] === "=" + value(p, f));
+    return words.every(w => text.includes(w)) && active.every(f => filters[f.id] === "none" ? value(p, f) === "" : values(p, f).some(v => filters[f.id] === "=" + v));
   }).reverse(); // newest first
   if (sort === "name") found.sort((a, b) => byName(a.name, b.name));
   const by = data.fields.find(f => f.id === sort);
@@ -65,12 +71,13 @@ function draw() {
   $("pinsHead").hidden = !data.pins.length && !here;
   $("pins").replaceChildren(...found.map(p => {
     const b = make("button", "pin", make("span", "pic", p.photo ? photo(small(p.photo)) : make("span", "nophoto", "No photo")), make("b", "", p.name),
-      make("span", "note", data.fields.slice(0, 2).filter(f => f.type !== "yesno").map(f => value(p, f)).filter(Boolean).join(", ")));
+      make("span", "note", data.fields.filter(f => f.type !== "yesno").slice(0, 3).map(f => value(p, f)).filter(Boolean).join(", ")));
     b.type = "button"; b.onclick = () => view(p.id);
     return make("li", "", b);
   }));
   $("empty").textContent = found.length ? "" : narrowed ? "No pins match. Try a different word or clear a filter."
     : here ? "This board is empty. Add a pin to start it." : data.boards.length ? "Your boards are ready. Add your first pin." : "Add a board to start, such as one for a park, a movie or a trip.";
+  $("editTags").hidden = !data.fields.some(f => f.type === "tag");
   $("connect").textContent = GitHub.connected ? "Disconnect this device" : "Connect this device to add pins";
 }
 
@@ -83,12 +90,12 @@ function drawFilters(pins) {
   };
   const parts = [];
   for (const f of data.fields) {
-    const all = [...new Set(pins.map(p => value(p, f)))], values = all.filter(v => v !== "").sort(byName);
+    const all = [...new Set(pins.flatMap(p => values(p, f)))], used = all.filter(v => v !== "").sort(byName);
     const ok = v => !v || (v === "none" ? all.includes("") : all.some(x => "=" + x === v));
     if (!ok(filters[f.id])) delete filters[f.id];
-    if (!values.length) continue;
-    if (f.type === "number") values.reverse();
-    parts.push(pick(f.name, [["", f.name], ...values.map(v => ["=" + v, f.type === "yesno" ? `${f.name}: ${v}` : v]), ...(all.includes("") ? [["none", `${f.name}: blank`]] : [])],
+    if (!used.length) continue;
+    if (f.type === "number") used.reverse();
+    parts.push(pick(f.name, [["", f.name], ...used.map(v => ["=" + v, f.type === "yesno" ? `${f.name}: ${v}` : v]), ...(all.includes("") ? [["none", `${f.name}: blank`]] : [])],
       filters[f.id] || "", v => { if (v) filters[f.id] = v; else delete filters[f.id]; }));
   }
   if (sort !== "new" && sort !== "name" && !data.fields.some(f => f.id === sort)) sort = "new";
@@ -129,8 +136,88 @@ const checkBoard = (d, name, id) => {
 
 /* ---------- pin form ---------- */
 let editing = null, picked = null;
+// How close a typed name is to a tag: 0 same, 1 the tag contains it, 2 likely typo, 3 it contains the tag.
+function closeness(typed, name) {
+  const a = tagKey(typed), b = tagKey(name);
+  if (a === b) return 0;
+  if (b.includes(a)) return 1;
+  const digits = s => s.replace(/\D/g, "");
+  if (a.length > 4 && digits(a) === digits(b) && Math.abs(a.length - b.length) < 3) {
+    let row = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])); row = next; }
+    if (row[b.length] <= (a.length > 7 ? 2 : 1)) return 2;
+  }
+  return b.length > 3 && a.includes(b) ? 3 : 9;
+}
+function tagPicker(f, start) {
+  const box = make("div", "tagField"), label = make("label", "", f.name), chips = make("div", "chips"), input = make("input"), list = make("div", "options"), say = make("p", "note");
+  const known = tagsOf(data, f.id), key = "tag-" + f.id;
+  let chosen = (start || []).map(t => typeof t === "string" ? known.find(k => k.id === t) : t).filter(Boolean).map(t => ({ id: t.id, name: t.name })), options = [], at = -1;
+  input.id = key; label.htmlFor = key; list.id = key + "-list"; list.hidden = true;
+  Object.assign(input, { autocomplete: "off", autocapitalize: "words", spellcheck: false, maxLength: 80, placeholder: "Type to find or add a tag", enterKeyHint: "done" });
+  for (const [k, v] of Object.entries({ role: "combobox", "aria-autocomplete": "list", "aria-controls": list.id, "aria-expanded": "false" })) input.setAttribute(k, v);
+  list.setAttribute("role", "listbox"); list.ariaLabel = f.name + " tags"; say.setAttribute("role", "status");
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
+  const mark = n => { at = n; [...list.children].forEach((o, i) => o.setAttribute("aria-selected", i === n)); if (list.children[n]) { input.setAttribute("aria-activedescendant", list.children[n].id); list.children[n].scrollIntoView({ block: "nearest" }); } else input.removeAttribute("aria-activedescendant"); };
+  function drawChips() {
+    chips.replaceChildren(...chosen.map(t => { const x = make("button", "chip", t.name, make("span", "", "×")); x.type = "button"; x.ariaLabel = "Remove tag " + t.name; x.onclick = () => { chosen = chosen.filter(c => c !== t); drawChips(); input.focus(); }; return x; }));
+    chips.hidden = !chosen.length;
+  }
+  function find() {
+    const typed = input.value.trim(), left = known.filter(t => !chosen.some(c => c.id === t.id));
+    const near = !typed ? left.map(tag => ({ tag, n: 1 })) : left.map(tag => ({ tag, n: closeness(typed, tag.name) })).filter(o => o.n < 9);
+    near.sort((a, b) => a.n - b.n || byName(a.tag.name, b.tag.name));
+    const same = [...known, ...chosen].some(t => typed && tagKey(t.name) === tagKey(typed));
+    return { typed, near, same };
+  }
+  function show() {
+    const { typed, near, same } = find();
+    options = near.slice(0, 8).map(o => ({ ...o, text: o.tag.name }));
+    if (typed && !same) options.push({ tag: { id: "t" + newId(), name: typed }, n: 9, text: `Add “${typed}” as a new tag` });
+    list.replaceChildren(...options.map((o, i) => {
+      const e = make("div", o.n === 9 ? "new" : "", o.text); e.id = `${key}-${i}`; e.setAttribute("role", "option");
+      e.onpointerdown = ev => ev.preventDefault(); e.onclick = () => choose(o.tag); return e;
+    }));
+    say.textContent = typed && same && !near.some(o => o.n === 0) ? "That tag is already on this pin." : "";
+    list.hidden = !options.length; input.setAttribute("aria-expanded", String(!!options.length));
+    // Enter picks an existing tag that fits. For "Toy Story 2" beside "Toy Story" it adds the new one.
+    mark(!typed ? -1 : options[0]?.n < 3 ? 0 : options.length - 1);
+  }
+  function choose(tag) { chosen.push({ id: tag.id, name: tag.name }); input.value = ""; say.textContent = ""; drawChips(); close(); input.focus(); }
+  input.oninput = show; input.onfocus = () => { if (known.length) show(); }; input.onclick = () => { if (list.hidden && known.length) show(); }; 
+  // Closing the list as a button is pressed would move that button from under the finger, so wait for the click.
+  input.onblur = e => { if (e.relatedTarget && e.relatedTarget.tagName !== "BUTTON") close(); };
+  box.shut = close;
+  input.onkeydown = e => {
+    if (e.isComposing) return;
+    if (e.key === "Enter" && (input.value.trim() || at >= 0 && !list.hidden)) { e.preventDefault(); if (list.hidden) show(); if (options[at]) choose(options[at].tag); }
+    else if (["ArrowDown", "ArrowUp"].includes(e.key)) { e.preventDefault(); if (list.hidden) show(); else if (options.length) mark((at + (e.key === "ArrowDown" ? 1 : at < 0 ? 0 : -1) + options.length) % options.length); }
+    else if (e.key === "Escape" && !list.hidden) { e.preventDefault(); close(); }
+    else if (e.key === "Backspace" && !input.value && chosen.length) { chosen.pop(); drawChips(); }
+  };
+  box.dataset.field = f.id;
+  box.read = () => chosen;
+  box.finish = () => { // text left in the box when the pin is saved
+    const { typed, near, same } = find();
+    if (!typed) return "";
+    const exact = near.find(o => o.n === 0);
+    if (exact || same) { if (exact) chosen.push({ id: exact.tag.id, name: exact.tag.name }); }
+    else if (near.length) { input.focus(); show(); return `Is “${typed}” one of your ${f.name} tags? Pick it from the list, or tap “Add” to make it new.`; }
+    else chosen.push({ id: "t" + newId(), name: typed });
+    input.value = ""; drawChips(); close(); return "";
+  };
+  drawChips(); box.append(label, chips, input, list, say); return box;
+}
+// Swap picked tags for ids in the newest data, adding tags that are not there yet.
+const fileTags = (d, fieldId, picked) => [...new Set(picked.map(t => {
+  const list = tagsOf(d, fieldId);
+  let tag = list.find(x => x.id === t.id) || list.find(x => tagKey(x.name) === tagKey(t.name));
+  if (!tag) list.push(tag = { id: t.id, name: t.name });
+  return tag.id;
+}))];
 function drawPinFields(values) {
   $("pinFields").replaceChildren(...data.fields.map(f => {
+    if (f.type === "tag") return tagPicker(f, values[f.id]);
     let input, list;
     if (f.type === "yesno") { input = make("select"); for (const v of ["", "Yes", "No"]) input.append(new Option(v || "Not set", v)); }
     else {
@@ -145,7 +232,7 @@ function drawPinFields(values) {
     return make("label", "", f.name, input, list);
   }));
 }
-const pinValues = () => Object.fromEntries([...$("pinFields").querySelectorAll("[data-field]")].map(e => [e.dataset.field, e.value.trim()]));
+const pinValues = () => Object.fromEntries([...$("pinFields").querySelectorAll("[data-field]")].map(e => [e.dataset.field, e.read ? e.read() : e.value.trim()]));
 function setPhoto(src) {
   $("photoPreview").hidden = !src; if (src) $("photoPreview").src = src; else $("photoPreview").removeAttribute("src");
   $("photoText").textContent = src ? "Change photo" : "Add photo";
@@ -187,13 +274,16 @@ $("photo").onchange = async () => {
   } catch { $("photo").value = ""; error($("pinForm"), "That photo could not be opened here. Try a JPEG or PNG."); }
   finally { URL.revokeObjectURL(url); save.forEach(b => b.disabled = false); }
 };
+$("pinForm").addEventListener("click", e => { for (const box of $("pinFields").querySelectorAll(".tagField")) if (!box.contains(e.target)) box.shut(); });
 $("pinForm").onsubmit = async e => {
   e.preventDefault();
   const again = e.submitter === $("another"), button = again ? $("another") : e.target.querySelector("[type=submit]");
-  const name = $("pinName").value.trim(), id = editing || newId(), fields = pinValues(), pic = picked;
+  const name = $("pinName").value.trim(), id = editing || newId(), pic = picked;
   let boardId = $("pinBoard").value;
   const makes = boardId === "new" ? { id: newId(), name: $("pinNewBoard").value.trim(), color: nextColor() } : null;
   if (!name) { error(e.target, "Give the pin a name."); return $("pinName").focus(); }
+  for (const box of $("pinFields").querySelectorAll(".tagField")) { const ask = box.finish(); if (ask) return error(e.target, ask); }
+  const fields = pinValues();
   const bad = data.fields.find(f => f.type === "number" && fields[f.id] && !Number.isFinite(Number(fields[f.id])));
   if (bad) return error(e.target, `${bad.name} needs to be a number.`);
   const files = {}, path = pic && `photos/${id}-${Date.now().toString(36)}.jpg`;
@@ -206,7 +296,8 @@ $("pinForm").onsubmit = async e => {
       let p = d.pins.find(p => p.id === id), old = [];
       if (!p) { if (editing) gone("pin"); d.pins.push(p = { id, added: new Date().toISOString().slice(0, 10) }); }
       if (pic && p.photo) old = [p.photo, small(p.photo)];
-      Object.assign(p, { name, board: boardId, fields: Object.fromEntries(Object.entries({ ...p.fields, ...fields }).filter(([, v]) => v !== "")) });
+      const filed = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, Array.isArray(v) ? fileTags(d, k, v) : v]));
+      Object.assign(p, { name, board: boardId, fields: Object.fromEntries(Object.entries({ ...p.fields, ...filed }).filter(([, v]) => v.length)) });
       if (pic) p.photo = path;
       return old;
     }, files);
@@ -295,18 +386,70 @@ $("fieldsForm").onsubmit = async e => {
     const names = ["pin name", "photo", "board", ...rows.map(r => fold(r.name))];
     if (new Set(names).size < names.length) throw new Error("Two fields have the same name. Pin name, photo and board are already built in.");
     for (const r of rows) {
-      const n = r.type === "text" ? 0 : data.pins.filter(p => { const v = value(p, r); return v !== "" && (r.type === "number" ? !Number.isFinite(Number(v)) : !["Yes", "No"].includes(v)); }).length;
+      const was = data.fields.find(f => f.id === r.id);
+      if (was && was.type !== r.type && (was.type === "tag" || r.type === "tag")) {
+        if (data.pins.some(p => value(p, was) !== "") || tagsOf(data, r.id).length) throw new Error(`${r.name} is already in use, so it cannot change to or from a tag list. Add a new field instead.`);
+        continue;
+      }
+      const n = r.type === "text" || r.type === "tag" ? 0 : data.pins.filter(p => { const v = value(p, r); return v !== "" && (r.type === "number" ? !Number.isFinite(Number(v)) : !["Yes", "No"].includes(v)); }).length;
       if (n) throw new Error(`${r.name} cannot change to that kind, because ${count(n)} would not fit it.`);
     }
     data = await GitHub.save("Change pin fields", d => {
       const mine = new Set([...rows.map(r => r.id), ...drop]);
       d.fields = [...rows.map(({ id, name, type }) => ({ id, name, type })), ...d.fields.filter(f => !mine.has(f.id))];
       for (const p of d.pins) for (const id of drop) if (p.fields) delete p.fields[id];
+      for (const id of drop) if (d.tags) delete d.tags[id];
     });
   })) {
     if ($("pinDialog").open) drawPinFields(pinValues());
     $("fieldsDialog").close(); toast("Saved fields.");
   }
+};
+
+/* ---------- tags form ---------- */
+let removedTags = [];
+function tagRow(f, t) {
+  const name = make("input"), n = t ? data.pins.filter(p => p.fields?.[f.id]?.includes(t.id)).length : 0, x = make("button", "link danger", "Remove"), row = make("div", "tagRow", name, make("span", "note", t ? count(n) : "New"), x);
+  row.dataset.id = t?.id || "t" + newId(); row.dataset.old = t ? "1" : "";
+  name.value = t?.name || ""; name.ariaLabel = "Tag name"; name.maxLength = 80; name.autocomplete = "off"; name.placeholder = "Such as Muppets";
+  x.type = "button"; x.ariaLabel = "Remove " + (t?.name || "tag");
+  x.onclick = () => { if (n && !confirm(`Remove ${t.name}? When you save, it also comes off ${count(n)}.`)) return; if (t) removedTags.push(t.id); row.remove(); };
+  return row;
+}
+function tagsForm() {
+  removedTags = [];
+  $("tagLists").replaceChildren(...data.fields.filter(f => f.type === "tag").map(f => {
+    const rows = make("div", "rows", ...[...tagsOf(data, f.id)].sort((a, b) => byName(a.name, b.name)).map(t => tagRow(f, t))), add = make("button", "btn", "Add a tag");
+    add.type = "button"; add.onclick = () => { const r = tagRow(f); rows.append(r); r.firstChild.focus(); };
+    const box = make("div", "tagList", make("h3", "", f.name), rows, add); box.dataset.id = f.id; return box;
+  }));
+  error($("tagsForm"), ""); $("tagsDialog").showModal();
+}
+$("tagsForm").onsubmit = async e => {
+  e.preventDefault();
+  const lists = [...$("tagLists").children].map(b => ({ id: b.dataset.id, rows: [...b.querySelectorAll(".tagRow")].map(r => ({ id: r.dataset.id, name: r.firstChild.value.trim(), old: r.dataset.old })).filter(r => r.name || r.old) }));
+  if (lists.some(l => l.rows.some(r => !r.name))) return error(e.target, "Give every tag a name, or remove it.");
+  for (const l of lists) for (const [i, r] of l.rows.entries()) {
+    const twin = l.rows.slice(0, i).find(o => tagKey(o.name) === tagKey(r.name));
+    if (twin && !confirm(`Combine “${r.name}” into “${twin.name}”? Pins with either one will have “${twin.name}”.`)) return;
+  }
+  const drop = new Set(removedTags);
+  if (await busy(e.target, e.target.querySelector("[type=submit]"), "Saving…", async () => {
+    data = await GitHub.save("Change tags", d => {
+      for (const { id, rows } of lists) {
+        if (!d.fields.some(f => f.id === id)) continue;
+        const old = tagsOf(d, id), mine = new Set(rows.map(r => r.id)), kept = [], to = {};
+        const all = [...rows.filter(r => !r.old || old.some(t => t.id === r.id)), ...old.filter(t => !mine.has(t.id) && !drop.has(t.id))];
+        for (const t of all) {
+          const twin = kept.find(k => tagKey(k.name) === tagKey(t.name));
+          if (!twin) kept.push({ id: t.id, name: t.name });
+          to[t.id] = (twin || t).id;
+        }
+        d.tags[id] = kept;
+        for (const p of d.pins) if (p.fields?.[id]) { p.fields[id] = [...new Set(p.fields[id].map(t => to[t]).filter(Boolean))]; if (!p.fields[id].length) delete p.fields[id]; }
+      }
+    });
+  })) { $("tagsDialog").close(); toast("Saved tags."); }
 };
 
 /* ---------- connect ---------- */
@@ -329,6 +472,7 @@ $("connect").onclick = () => {
 $("addPin").onclick = () => data && gate(() => pinForm());
 $("addBoard").onclick = () => data && gate(() => boardForm());
 $("editFields").onclick = $("fieldsFromPin").onclick = () => data && gate(fieldsForm);
+$("editTags").onclick = () => data && gate(tagsForm);
 for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => b.closest("dialog").close();
 for (const d of document.querySelectorAll("dialog")) d.addEventListener("cancel", e => { if (d.dataset.busy) e.preventDefault(); });
 $("pinView").onclick = e => { if (e.target === $("pinView")) $("pinView").close(); };
