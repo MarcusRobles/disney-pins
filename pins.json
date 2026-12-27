@@ -31,12 +31,20 @@
    "board": "my67sp03x91w",
    "fields": {
     "collection": "Enchanted ensemble",
-    "year": "2026"
+    "year": "2026",
+    "franchise": [
+     "tmy683ouzr5n3"
+    ]
    },
    "photo": "photos/my67sp03emzf-my67sp03.jpg"
   }
  ],
  "tags": {
-  "franchise": []
+  "franchise": [
+   {
+    "id": "tmy683ouzr5n3",
+    "name": "Muppets"
+   }
+  ]
  }
 }
