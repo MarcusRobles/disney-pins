@@ -1,1 +1,13 @@
-# disney-pins
+# Our Disney pins
+
+A site to organize and search our pin collection. Add boards, pins and fields from the home page.
+
+- `pins.json` holds the boards, the pins and the fields. Collection and Year are the starting fields.
+- `photos/` holds each pin's photo, and `photos/small/` holds the smaller copy used in lists.
+- `assets/github.js` saves changes. Every save is a commit, so earlier versions stay in the history.
+
+To add pins, a device needs a fine-grained GitHub key limited to this repo with Contents set to read and write. The site asks for it the first time. Never put the key in this repo.
+
+This repo is public. The site shrinks photos and removes their location before saving. Do not upload original phone photos here directly.
+
+When you change a file in `assets/`, raise its `?v=` number in `index.html`.

@@ -1,0 +1,8 @@
+{
+  "fields": [
+    { "id": "collection", "name": "Collection", "type": "text" },
+    { "id": "year", "name": "Year", "type": "number" }
+  ],
+  "boards": [],
+  "pins": []
+}
