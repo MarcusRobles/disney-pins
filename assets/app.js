@@ -1,6 +1,15 @@
 const $ = id => document.getElementById(id);
 const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.filter(k => k != null)); return e; };
-const FELTS = { navy: "Navy", teal: "Teal", plum: "Plum", red: "Red", green: "Green", gold: "Gold" };
+// A board's color is one of these names or its own "#rrggbb".
+const FELTS = { navy: ["Navy", "#1f4468"], teal: ["Teal", "#17625f"], plum: ["Plum", "#693057"], red: ["Red", "#982f3b"], green: ["Green", "#2f5d3f"], gold: ["Gold", "#80580f"] };
+const hexOf = color => FELTS[color]?.[1] || (/^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : FELTS.navy[1]);
+const rgbOf = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+function paint(el, color) { // felt color, with dark or white lettering, whichever is easier to read on it
+  const hex = hexOf(color), [r, g, b] = rgbOf(hex).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const dark = .2126 * r + .7152 * g + .0722 * b > .19;
+  el.style.setProperty("--felt", hex); el.style.setProperty("--on", dark ? "#0d141d" : "#fff"); el.style.setProperty("--shade", dark ? "rgb(255 255 255/.35)" : "rgb(0 0 0/.22)");
+  return el;
+}
 const TYPES = { text: "Text", number: "Number", yesno: "Yes or no", tag: "Tag list" };
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const fold = s => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").replace(/[’‘]/g, "'").toLowerCase();
@@ -46,7 +55,7 @@ function draw() {
   $("boardsBox").hidden = !!here || !!q || !data.boards.length;
   $("boards").replaceChildren(...data.boards.map(b => {
     const mine = data.pins.filter(p => p.board === b.id), shown = mine.filter(p => p.photo).slice(-6).reverse();
-    const felt = make("span", "felt mini " + b.color);
+    const felt = paint(make("span", "felt mini"), b.color);
     for (let i = 0; i < 6; i++) felt.append(make("span", shown[i] ? "slot full" : "slot", shown[i] && photo(small(shown[i].photo))));
     const a = make("a", "", felt, make("b", "", b.name), make("span", "note", mine.length ? count(mine.length) : "No pins yet"));
     a.href = "#" + b.id;
@@ -66,7 +75,7 @@ function draw() {
   if (by) found.sort((a, b) => (value(a, by) === "") - (value(b, by) === "") || byName(value(a, by), value(b, by)) || byName(a.name, b.name));
 
   const narrowed = q || active.length;
-  $("pinsBox").className = here ? "felt big " + here.color : "";
+  $("pinsBox").className = here ? "felt big" : ""; if (here) paint($("pinsBox"), here.color);
   $("pinsHead").textContent = narrowed ? `${count(found.length)} found` : here ? count(found.length) : `All ${count(found.length)}`;
   $("pinsHead").hidden = !data.pins.length && !here;
   $("pins").replaceChildren(...found.map(p => {
@@ -321,21 +330,39 @@ $("deletePin").onclick = async () => {
 
 /* ---------- board form ---------- */
 let editingBoard = null;
-$("swatches").append(...Object.entries(FELTS).map(([id, name]) => {
-  const r = make("input"); r.type = "radio"; r.name = "color"; r.value = id;
-  return make("label", "", r, make("span", "swatch " + id), name);
+$("swatches").append(...Object.entries(FELTS).map(([id, [name]]) => {
+  const r = make("input"); r.type = "radio"; r.name = "color"; r.value = id; r.onchange = () => setColor(id);
+  return make("label", "", r, paint(make("span", "swatch"), id), name);
 }));
+const sliders = ["Red", "Green", "Blue"].map(name => {
+  const s = make("input"), n = make("output"); s.type = "range"; s.min = 0; s.max = 255; s.step = 1; s.id = "mix" + name; n.htmlFor = s.id;
+  s.oninput = () => setColor("#" + sliders.map(x => (+x.s.value).toString(16).padStart(2, "0")).join(""));
+  $("sliders").append(make("label", "", make("span", "", name), s, n));
+  return { s, n };
+});
+let mixed = "navy";
+function setColor(color) {
+  const hex = hexOf(color), rgb = rgbOf(hex), preset = Object.keys(FELTS).find(id => FELTS[id][1] === hex);
+  mixed = preset || hex;
+  for (const r of $("swatches").querySelectorAll("input")) r.checked = r.value === preset;
+  sliders.forEach(({ s, n }, i) => {
+    const end = v => `rgb(${rgb.map((c, j) => j === i ? v : c)})`;
+    s.value = rgb[i]; n.value = rgb[i]; s.style.setProperty("--track", `linear-gradient(90deg,${end(0)},${end(255)})`);
+  });
+  paint($("colorPreview"), hex);
+}
+$("boardName").oninput = () => $("colorPreview").textContent = $("boardName").value.trim() || "Your board";
 function boardForm(b) {
   editingBoard = b?.id || null;
   $("boardTitle").textContent = b ? "Edit board" : "Add a board";
   $("boardName").value = b?.name || "";
-  $("boardForm").elements.color.value = b?.color || nextColor();
+  $("boardName").oninput(); setColor(b?.color || nextColor());
   $("deleteBoard").hidden = !b; error($("boardForm"), "");
   $("boardDialog").showModal();
 }
 $("boardForm").onsubmit = async e => {
   e.preventDefault();
-  const name = $("boardName").value.trim(), color = e.target.elements.color.value, id = editingBoard || newId();
+  const name = $("boardName").value.trim(), color = mixed, id = editingBoard || newId();
   if (await busy(e.target, e.target.querySelector("[type=submit]"), "Saving…", async () => {
     checkBoard(data, name, id);
     data = await GitHub.save(`${editingBoard ? "Edit" : "Add"} board: ${name}`, d => {
