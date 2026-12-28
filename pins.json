@@ -507,6 +507,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6n9jus0u22-my6n9jut.jpg"
+  },
+  {
+   "id": "my6na68jpant",
+   "added": "2026-12-28",
+   "name": "Animal",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "Muppet Mystery Set",
+    "year": "2023",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6na68jpant-my6na68j.jpg"
   }
  ],
  "tags": {
