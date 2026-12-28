@@ -135,6 +135,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6lfe9jdzxi-my6lfe9k.jpg"
+  },
+  {
+   "id": "my6lgrfei35n",
+   "added": "2026-12-28",
+   "name": "Haunted Disney Castle",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6lf1ms50ob"
+    ],
+    "collection": "Halloween",
+    "year": "2023",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6lgrfei35n-my6lgrff.jpg"
   }
  ],
  "tags": {
