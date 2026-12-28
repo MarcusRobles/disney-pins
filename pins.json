@@ -195,6 +195,21 @@
     "edition": "LR - Limited Release"
    },
    "photo": "photos/my6lltbyrdv6-my6lltbz.jpg"
+  },
+  {
+   "id": "my6lnrluo9tz",
+   "added": "2026-12-28",
+   "name": "Pain and Panic MNSSHP",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6lnelr88au"
+    ],
+    "collection": "Mickey's Not So Scary Halloween Party",
+    "year": "2024",
+    "edition": "LE - Limited Edition"
+   },
+   "photo": "photos/my6lnrluo9tz-my6lnrlv.jpg"
   }
  ],
  "tags": {
@@ -230,6 +245,10 @@
    {
     "id": "tmy6lldlt10ha",
     "name": "Monsters Inc."
+   },
+   {
+    "id": "tmy6lnelr88au",
+    "name": "Hercules"
    }
   ]
  },
