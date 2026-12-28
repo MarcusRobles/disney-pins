@@ -537,6 +537,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6nay4yuwyh-my6nay4y.jpg"
+  },
+  {
+   "id": "my6nc4xy46vf",
+   "added": "2026-12-28",
+   "name": "Kermit D23",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "D23 Gold Box Set",
+    "year": "2026",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6nc4xy46vf-my6nc4xy.jpg"
   }
  ],
  "tags": {
