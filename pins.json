@@ -566,6 +566,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6nd97xh9fq-my6nd97y.jpg"
+  },
+  {
+   "id": "my6nesvzyzb8",
+   "added": "2026-12-28",
+   "name": "Muppets",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "Happily Ever After",
+    "year": "2025",
+    "edition": "LE - Limited Edition"
+   },
+   "photo": "photos/my6nesvzyzb8-my6nesvz.jpg"
   }
  ],
  "tags": {
