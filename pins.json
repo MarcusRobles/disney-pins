@@ -165,6 +165,21 @@
     "edition": "LE - Limited Edition"
    },
    "photo": "photos/my6lipca3oxd-my6lipcb.jpg"
+  },
+  {
+   "id": "my6lk1ocgwsg",
+   "added": "2026-12-28",
+   "name": "Mickey's Not So Scary Halloween Party",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6ldo8dwfwq"
+    ],
+    "collection": "Mickey's Not So Scary Halloween Party",
+    "year": "2024",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6lk1ocgwsg-my6lk1od.jpg"
   }
  ],
  "tags": {
