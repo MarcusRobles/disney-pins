@@ -55,6 +55,19 @@
     "year": "2023"
    },
    "photo": "photos/my6kyd6s6po8-my6kyd6t.jpg"
+  },
+  {
+   "id": "my6l0fwdcwq7",
+   "added": "2026-12-28",
+   "name": "The Horned King and the Black Cauldron",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6l08751p9a"
+    ],
+    "year": "2023"
+   },
+   "photo": "photos/my6l0fwdcwq7-my6l0fwe.jpg"
   }
  ],
  "tags": {
@@ -66,6 +79,10 @@
    {
     "id": "tmy6kxwgrj3n5",
     "name": "Hocus Pocus"
+   },
+   {
+    "id": "tmy6l08751p9a",
+    "name": "The Black Cauldron"
    }
   ]
  }
