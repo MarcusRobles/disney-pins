@@ -11,7 +11,7 @@ function paint(el, color) { // felt color, with dark or white lettering, whichev
   return el;
 }
 const TABS = ["#8f2438", "#6419ab", "#0b5c8a", "#1c6640", "#8a4a08", "#4a5468"]; // edition colors on the cards, in the order of the choices
-const TYPES = { text: "Text", number: "Number", yesno: "Yes or no", tag: "Tag list", choice: "Pick one", link: "Web link" };
+const TYPES = { text: "Text", number: "Number", yesno: "Yes or no", tag: "Tag list", choice: "Pick one" };
 // data.choices holds the options of each "Pick one" field. Lists show the part before " - ", such as LE.
 const choicesOf = (d, id) => (d.choices ??= {})[id] ??= [];
 const brief = (f, v) => f.type === "choice" ? v.split(" - ")[0] : v;
@@ -78,7 +78,7 @@ function draw() {
   const words = fold(q).split(/\s+/).filter(Boolean);
   const active = data.fields.filter(f => filters[f.id]);
   const found = inView.filter(p => {
-    const text = fold([p.name, board(p.board)?.name, ...data.fields.map(f => f.type === "link" ? "" : f.type === "yesno" ? (value(p, f) === "Yes" ? f.name : "") : value(p, f))].join(" "));
+    const text = fold([p.name, board(p.board)?.name, ...data.fields.map(f => f.type === "yesno" ? (value(p, f) === "Yes" ? f.name : "") : value(p, f))].join(" "));
     return words.every(w => text.includes(w)) && active.every(f => filters[f.id] === "none" ? value(p, f) === "" : values(p, f).some(v => filters[f.id] === "=" + v));
   }).reverse(); // newest first
   if (sort === "name") found.sort((a, b) => byName(a.name, b.name));
@@ -148,8 +148,8 @@ function drawFilters(pins) {
     s.onchange = () => { set(s.value); draw(); [...$("filters").children].find(e => e.ariaLabel === label)?.focus(); };
     return s;
   };
-  const parts = [], listed = data.fields.filter(f => f.type !== "link");
-  for (const f of listed) {
+  const parts = [];
+  for (const f of data.fields) {
     const all = [...new Set(pins.flatMap(p => values(p, f)))], used = all.filter(v => v !== "").sort(byName);
     const ok = v => !v || (v === "none" ? all.includes("") : all.some(x => "=" + x === v));
     if (!ok(filters[f.id])) delete filters[f.id];
@@ -158,8 +158,8 @@ function drawFilters(pins) {
     parts.push(pick(f.name, [["", f.name], ...used.map(v => ["=" + v, f.type === "yesno" ? `${f.name}: ${v}` : v]), ...(all.includes("") ? [["none", `${f.name}: blank`]] : [])],
       filters[f.id] || "", v => { if (v) filters[f.id] = v; else delete filters[f.id]; }));
   }
-  if (sort !== "new" && sort !== "name" && !listed.some(f => f.id === sort)) sort = "new";
-  if (pins.length > 1) parts.push(pick("Sort", [["new", "Newest first"], ["name", "Sort by name"], ...listed.map(f => [f.id, "Sort by " + f.name.toLowerCase()])], sort, v => sort = v));
+  if (sort !== "new" && sort !== "name" && !data.fields.some(f => f.id === sort)) sort = "new";
+  if (pins.length > 1) parts.push(pick("Sort", [["new", "Newest first"], ["name", "Sort by name"], ...data.fields.map(f => [f.id, "Sort by " + f.name.toLowerCase()])], sort, v => sort = v));
   if (Object.keys(filters).length) {
     const clear = make("button", "link", "Clear filters"); clear.type = "button"; clear.onclick = () => { filters = {}; draw(); };
     parts.push(clear);
@@ -167,16 +167,9 @@ function drawFilters(pins) {
   $("filters").replaceChildren(...parts);
 }
 
-// A link field shows the site's name and opens in a new tab. Anything that is not a web address stays plain text.
-function outLink(v) {
-  let url; try { url = new URL(v); } catch { return v; }
-  if (url.protocol !== "https:" && url.protocol !== "http:") return v;
-  const a = make("a", "", "Open on " + url.hostname.replace(/^www\./, "")); a.href = url.href; a.target = "_blank"; a.rel = "noopener noreferrer";
-  return a;
-}
 function view(id) {
   const p = data.pins.find(p => p.id === id), dl = make("dl");
-  for (const [k, v] of [["Board", board(p.board)?.name], ...data.fields.map(f => [f.name, f.type === "link" ? outLink(value(p, f)) : value(p, f)])]) if (v) dl.append(make("div", "", make("dt", "", k), make("dd", "", v)));
+  for (const [k, v] of [["Board", board(p.board)?.name], ...data.fields.map(f => [f.name, value(p, f)])]) if (v) dl.append(make("div", "", make("dt", "", k), make("dd", "", v)));
   const edit = make("button", "btn main", "Edit pin"), close = make("button", "btn", "Close"), h = make("h2", "", p.name);
   h.id = "viewName"; edit.type = close.type = "button";
   edit.onclick = () => { $("pinView").close(); gate(() => pinForm(p)); };
@@ -297,7 +290,6 @@ function drawPinFields(values) {
     } else {
       input = make("input"); input.autocomplete = "off"; input.maxLength = 500;
       if (f.type === "number") input.inputMode = "decimal";
-      else if (f.type === "link") { input.inputMode = "url"; input.placeholder = "https://"; }
       else { // suggest values already used, so the same collection is spelled the same way
         list = make("datalist"); list.id = "used-" + f.id; input.setAttribute("list", list.id);
         for (const v of [...new Set(data.pins.map(p => value(p, f)).filter(Boolean))].sort(byName)) list.append(new Option(v));
@@ -319,7 +311,7 @@ function pinForm(pin, keep) {
   $("pinBoard").replaceChildren(...data.boards.map(b => new Option(b.name, b.id)), new Option("New board…", "new"));
   $("pinBoard").value = pin?.board || keep?.board || openBoard()?.id || data.boards[0]?.id || "new";
   $("pinNewBoard").value = ""; $("newBoardBox").hidden = $("pinBoard").value !== "new";
-  drawPinFields(pin?.fields || Object.fromEntries(data.fields.filter(f => f.type !== "yesno" && f.type !== "link").map(f => [f.id, keep?.fields[f.id]])));
+  drawPinFields(pin?.fields || Object.fromEntries(data.fields.filter(f => f.type !== "yesno").map(f => [f.id, keep?.fields[f.id]])));
   setPhoto(pin?.photo && (fresh[pin.photo] || pin.photo));
   $("another").hidden = !!pin; $("deletePin").hidden = !pin;
   error($("pinForm"), "");
@@ -492,7 +484,7 @@ $("fieldsForm").onsubmit = async e => {
         if (lost) throw new Error(`“${lost}” is still used on a pin. Keep it in the ${r.name} choices, or change that pin first.`);
         continue;
       }
-      const n = r.type === "text" || r.type === "link" || r.type === "tag" ? 0 : data.pins.filter(p => { const v = value(p, r); return v !== "" && (r.type === "number" ? !Number.isFinite(Number(v)) : !["Yes", "No"].includes(v)); }).length;
+      const n = r.type === "text" || r.type === "tag" ? 0 : data.pins.filter(p => { const v = value(p, r); return v !== "" && (r.type === "number" ? !Number.isFinite(Number(v)) : !["Yes", "No"].includes(v)); }).length;
       if (n) throw new Error(`${r.name} cannot change to that kind, because ${count(n)} would not fit it.`);
     }
     data = await GitHub.save("Change pin fields", d => {

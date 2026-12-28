@@ -19,11 +19,6 @@
    "id": "edition",
    "name": "Edition",
    "type": "choice"
-  },
-  {
-   "id": "pinandpop",
-   "name": "Pin & Pop",
-   "type": "link"
   }
  ],
  "boards": [
@@ -645,8 +640,7 @@
     ],
     "collection": "Tinker Bell Starter Set & Lanyard",
     "year": "2009",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/87898/tinker-bell-tinker-bell-on-a-mushroom"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojblkywed-my6ojblk.jpg"
   },
@@ -661,8 +655,7 @@
     ],
     "collection": "From the Sketch Pad Series",
     "year": "2008",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/84654/from-the-sketch-pad-series-tinker-bell"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojbll7l0p-my6ojbll.jpg"
   },
@@ -677,8 +670,7 @@
     ],
     "collection": "Tinker Bell Starter Set & Lanyard",
     "year": "2009",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/87900/tinker-bell-tinker-bell-with-wand"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojblm23wm-my6ojblm.jpg"
   },
@@ -693,8 +685,7 @@
     ],
     "collection": "Animated Cuties Mystery Collection",
     "year": "2026",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/114427/animated-cuties-mystery-collection-tinker-bell"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojbln3386-my6ojbln.jpg"
   },
@@ -721,8 +712,7 @@
     ],
     "collection": "DLR Hidden Mickey Series 2007: Disney Fairies Collection",
     "year": "2007",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/1228/dlr-hidden-mickey-series-2007-disney-fairies-collection-fairy-rani"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojblpkjhx-my6ojblp.jpg"
   },
@@ -737,8 +727,7 @@
     ],
     "collection": "Character Spring Rides Series",
     "year": "2024",
-    "edition": "LE - Limited Edition",
-    "pinandpop": "https://pinandpop.com/pins/84112/character-spring-rides-series-tinker-bell"
+    "edition": "LE - Limited Edition"
    },
    "photo": "photos/my6ojblqs3zr-my6ojblq.jpg"
   },
@@ -754,8 +743,7 @@
     ],
     "collection": "Tinker Bell and the Lost Treasure",
     "year": "2009",
-    "edition": "LR - Limited Release",
-    "pinandpop": "https://pinandpop.com/pins/4454/tinker-bell-and-the-lost-treasure-premiere"
+    "edition": "LR - Limited Release"
    },
    "photo": "photos/my6ojblr6nf1-my6ojblr.jpg"
   },
@@ -770,8 +758,7 @@
     ],
     "collection": "The Museum of Pin-tiquities 2009",
     "year": "2009",
-    "edition": "LE - Limited Edition",
-    "pinandpop": "https://pinandpop.com/pins/40489/the-museum-of-pin-tiquities-disney-pin-celebration-2009-early-registration-pin-tinker-bell-in-a-picture-frame-with-a-key"
+    "edition": "LE - Limited Edition"
    },
    "photo": "photos/my6ojbls9puj-my6ojbls.jpg"
   },
@@ -798,8 +785,7 @@
     ],
     "collection": "Cast Lanyard Series IV - Disney Fairies",
     "year": "2006",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/7233/cast-lanyard-series-iv-disney-fairies-lily"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojbluejhf-my6ojblu.jpg"
   },
@@ -814,8 +800,7 @@
     ],
     "collection": "Ice Cream Bar Mystery Collection",
     "year": "2018",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/5675/ice-cream-bar-mystery-collection-tinker-bell"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojblviyp1-my6ojblv.jpg"
   },
@@ -830,8 +815,7 @@
     ],
     "collection": "Gold Card Collection - Disney Fairies",
     "year": "2009",
-    "edition": "LE - Limited Edition",
-    "pinandpop": "https://pinandpop.com/pins/33124/gold-card-collection-disney-fairies-iridessa-with-firefly"
+    "edition": "LE - Limited Edition"
    },
    "photo": "photos/my6ojblw50y5-my6ojblw.jpg"
   },
@@ -846,8 +830,7 @@
     ],
     "collection": "Pixie Hollow Fairies Booster Set",
     "year": "2012",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/3318/pixie-hollow-fairies-booster-set-fawn-only"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojblx5lcl-my6ojblx.jpg"
   },
@@ -862,8 +845,7 @@
     ],
     "collection": "Cast Lanyard Series IV - Disney Fairies",
     "year": "2006",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/10863/cast-lanyard-series-iv-disney-fairies-fira"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojbly4nnn-my6ojbly.jpg"
   },
@@ -878,8 +860,7 @@
     ],
     "collection": "BoxLunch - Fairies Stained Glass Blind Box",
     "year": "2025",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/108680/boxlunch-fairies-stained-glass-blind-box-vidia"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojblzpqbi-my6ojblz.jpg"
   },
@@ -894,8 +875,7 @@
     ],
     "collection": "PWP Collection - Black and White Snapshots",
     "year": "2011",
-    "edition": "LR - Limited Release",
-    "pinandpop": "https://pinandpop.com/pins/57004/pwp-collection-black-and-white-snapshots-tinker-bell"
+    "edition": "LR - Limited Release"
    },
    "photo": "photos/my6ojbm0z0ox-my6ojbm0.jpg"
   },
@@ -910,8 +890,7 @@
     ],
     "collection": "Disney Fairies on Flowers Booster Set",
     "year": "2008",
-    "edition": "OE - Open Edition (Card Pin)",
-    "pinandpop": "https://pinandpop.com/pins/24089/disney-fairies-on-flowers-booster-set-fawn-only"
+    "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojbm1tetp-my6ojbm1.jpg"
   }
