@@ -102,3 +102,9 @@ div.bar{color:var(--soft)}
 .track{grid-column:1/-1;height:10px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--line) 45%,transparent)}
 .fill{display:block;height:100%;border-radius:0 4px 4px 0;background:var(--act)}
 #pinsBox{scroll-margin-top:1rem}
+/* homepage views */
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-top:1rem}
+.views a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .4rem;min-height:52px;padding:.3rem .4rem;border:2px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none;font-weight:700;text-align:center}
+.views a[aria-current]{background:var(--act);border-color:var(--act);color:var(--actInk)}
+.views span{font-weight:500}
+.views+section,.views~section{margin-top:1.4rem}

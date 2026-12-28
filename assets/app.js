@@ -19,7 +19,7 @@ const fold = s => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").replac
 const count = n => n + (n === 1 ? " pin" : " pins");
 const byName = (a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
 
-let data = null, filters = {}, sort = "new";
+let data = null, filters = {}, sort = "new", nextFilters = null;
 const fresh = {}; // photos saved in this visit, shown before GitHub publishes them
 const board = id => data.boards.find(b => b.id === id);
 const openBoard = () => data && board(location.hash.slice(1));
@@ -48,16 +48,21 @@ function draw() {
   const here = openBoard(), q = $("search").value.trim();
   document.title = here ? here.name : "Our Disney pins";
   if (here) {
-    const back = make("a", "back", "All boards"); back.href = "#";
+    const back = make("a", "back", "All boards"); back.href = "#boards";
     const edit = make("button", "link", "Edit board"); edit.type = "button"; edit.onclick = () => gate(() => boardForm(here));
     $("title").replaceChildren(back, make("h1", "", here.name), edit);
   } else $("title").replaceChildren(make("h1", "", "Our Disney pins"));
   $("search").placeholder = here ? "Search this board" : "Search pins";
   $("search").ariaLabel = $("search").placeholder;
 
-  $("dash").hidden = !!here || !!q || !data.pins.length;
+  // The homepage shows one view at a time, starting with the boards. Searching shows the matching pins.
+  const show = here || q ? "pins" : ["dashboard", "pins"].find(v => location.hash === "#" + v) || "boards";
+  $("views").hidden = !!here;
+  for (const a of $("views").children) a.hash === "#" + show ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
+  $("boardCount").textContent = data.boards.length; $("pinCount").textContent = data.pins.length;
+  $("dash").hidden = show !== "dashboard"; $("boardsBox").hidden = show !== "boards"; $("pinsBox").hidden = show !== "pins";
+  $("noBoards").hidden = data.boards.length > 0;
   drawDashboard();
-  $("boardsBox").hidden = !!here || !!q || !data.boards.length;
   $("boards").replaceChildren(...data.boards.map(b => {
     const mine = data.pins.filter(p => p.board === b.id), shown = mine.filter(p => p.photo).slice(-6).reverse();
     const felt = paint(make("span", "felt mini"), b.color);
@@ -90,7 +95,7 @@ function draw() {
     return make("li", "", b);
   }));
   $("empty").textContent = found.length ? "" : narrowed ? "No pins match. Try a different word or clear a filter."
-    : here ? "This board is empty. Add a pin to start it." : data.boards.length ? "Your boards are ready. Add your first pin." : "Add a board to start, such as one for a park, a movie or a trip.";
+    : here ? "This board is empty. Add a pin to start it." : "No pins yet. Add your first one.";
   $("editTags").hidden = !data.fields.some(f => f.type === "tag");
   $("connect").textContent = GitHub.connected ? "Disconnect this device" : "Connect this device to add pins";
 }
@@ -113,7 +118,7 @@ function drawDashboard() {
       fill.style.width = k / top * 100 + "%";
       if (k) {
         row.type = "button"; row.ariaLabel = `${name}: ${count(k)}. Show them`;
-        row.onclick = () => { filters = { [f.id]: pick }; draw(); $("pinsBox").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+        row.onclick = () => { nextFilters = { [f.id]: pick }; location.hash = "pins"; };
       }
       return make("li", "", row);
     }));
@@ -126,8 +131,8 @@ function drawDashboard() {
     }
     box.dataset.chart = f.id; return box;
   });
-  $("charts").replaceChildren(...charts);
-  if (!charts.length) $("dash").hidden = true;
+  $("charts").replaceChildren(...(data.pins.length ? charts : []));
+  $("noCharts").hidden = data.pins.length > 0;
 }
 
 function drawFilters(pins) {
@@ -149,6 +154,10 @@ function drawFilters(pins) {
   }
   if (sort !== "new" && sort !== "name" && !data.fields.some(f => f.id === sort)) sort = "new";
   if (pins.length > 1) parts.push(pick("Sort", [["new", "Newest first"], ["name", "Sort by name"], ...data.fields.map(f => [f.id, "Sort by " + f.name.toLowerCase()])], sort, v => sort = v));
+  if (Object.keys(filters).length) {
+    const clear = make("button", "link", "Clear filters"); clear.type = "button"; clear.onclick = () => { filters = {}; draw(); };
+    parts.push(clear);
+  }
   $("filters").replaceChildren(...parts);
 }
 
@@ -556,5 +565,7 @@ for (const b of document.querySelectorAll("[data-close]")) b.onclick = () => b.c
 for (const d of document.querySelectorAll("dialog")) d.addEventListener("cancel", e => { if (d.dataset.busy) e.preventDefault(); });
 $("pinView").onclick = e => { if (e.target === $("pinView")) $("pinView").close(); };
 $("search").oninput = draw;
-addEventListener("hashchange", () => { $("search").value = ""; filters = {}; draw(); scrollTo(0, 0); });
+addEventListener("hashchange", () => { $("search").value = ""; filters = nextFilters || {}; nextFilters = null; draw(); scrollTo(0, 0); });
+// Tapping the view you are already in still clears a search.
+for (const a of $("views").children) a.addEventListener("click", () => { if ($("search").value) { $("search").value = ""; draw(); } });
 GitHub.load().then(d => { data = d; draw(); }).catch(() => { $("empty").textContent = "The collection did not load. Refresh to try again."; });
