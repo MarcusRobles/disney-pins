@@ -120,6 +120,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ldtt0a2gz-my6ldtt1.jpg"
+  },
+  {
+   "id": "my6lfe9jdzxi",
+   "added": "2026-12-28",
+   "name": "Candy Corn Castle",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6lf1ms50ob"
+    ],
+    "collection": "Halloween",
+    "year": "2020",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6lfe9jdzxi-my6lfe9k.jpg"
   }
  ],
  "tags": {
@@ -147,6 +162,10 @@
    {
     "id": "tmy6ldo8dwfwq",
     "name": "Mickey Mouse"
+   },
+   {
+    "id": "tmy6lf1ms50ob",
+    "name": "Castle"
    }
   ]
  },
