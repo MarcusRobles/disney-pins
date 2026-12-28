@@ -210,6 +210,21 @@
     "edition": "LE - Limited Edition"
    },
    "photo": "photos/my6lnrluo9tz-my6lnrlv.jpg"
+  },
+  {
+   "id": "my6lra6jb0ep",
+   "added": "2026-12-28",
+   "name": "Nurses Day 2025",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6lqov3jhv5"
+    ],
+    "collection": "Nurses Day",
+    "year": "2025",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6lra6jb0ep-my6lra6k.jpg"
   }
  ],
  "tags": {
@@ -249,6 +264,10 @@
    {
     "id": "tmy6lnelr88au",
     "name": "Hercules"
+   },
+   {
+    "id": "tmy6lqov3jhv5",
+    "name": "Mickey and Friends"
    }
   ]
  },
