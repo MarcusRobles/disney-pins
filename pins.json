@@ -477,6 +477,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6n8bubc3nx-my6n8buc.jpg"
+  },
+  {
+   "id": "my6n8zogvuo2",
+   "added": "2026-12-28",
+   "name": "Gonzo",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "Muppet Mystery Set",
+    "year": "2023",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6n8zogvuo2-my6n8zoh.jpg"
   }
  ],
  "tags": {
