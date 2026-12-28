@@ -180,6 +180,21 @@
     "edition": "LR - Limited Release"
    },
    "photo": "photos/my6lk1ocgwsg-my6lk1od.jpg"
+  },
+  {
+   "id": "my6lltbyrdv6",
+   "added": "2026-12-28",
+   "name": "Administrative Professional's Day",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6lldlt10ha"
+    ],
+    "collection": "Administrative Professional's Day",
+    "year": "2025",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6lltbyrdv6-my6lltbz.jpg"
   }
  ],
  "tags": {
@@ -211,6 +226,10 @@
    {
     "id": "tmy6lf1ms50ob",
     "name": "Castle"
+   },
+   {
+    "id": "tmy6lldlt10ha",
+    "name": "Monsters Inc."
    }
   ]
  },
