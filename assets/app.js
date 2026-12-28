@@ -10,6 +10,7 @@ function paint(el, color) { // felt color, with dark or white lettering, whichev
   el.style.setProperty("--felt", hex); el.style.setProperty("--on", dark ? "#0d141d" : "#fff"); el.style.setProperty("--shade", dark ? "rgb(255 255 255/.35)" : "rgb(0 0 0/.22)");
   return el;
 }
+const TABS = ["#8f2438", "#6419ab", "#0b5c8a", "#1c6640", "#8a4a08", "#4a5468"]; // edition colors on the cards, in the order of the choices
 const TYPES = { text: "Text", number: "Number", yesno: "Yes or no", tag: "Tag list", choice: "Pick one" };
 // data.choices holds the options of each "Pick one" field. Lists show the part before " - ", such as LE.
 const choicesOf = (d, id) => (d.choices ??= {})[id] ??= [];
@@ -88,9 +89,14 @@ function draw() {
   $("pinsBox").className = here ? "felt big" : ""; if (here) paint($("pinsBox"), here.color);
   $("pinsHead").textContent = narrowed ? `${count(found.length)} found` : here ? count(found.length) : `All ${count(found.length)}`;
   $("pinsHead").hidden = !data.pins.length && !here;
+  const editionField = data.fields.find(f => f.id === "edition") || data.fields.find(f => f.type === "choice");
+  const yearField = data.fields.find(f => f.id === "year") || data.fields.find(f => fold(f.name) === "year");
   $("pins").replaceChildren(...found.map(p => {
-    const b = make("button", "pin", make("span", "pic", p.photo ? photo(small(p.photo)) : make("span", "nophoto", "No photo")), make("b", "", p.name),
-      make("span", "note", data.fields.filter(f => f.type !== "yesno").slice(0, 4).map(f => brief(f, value(p, f))).filter(Boolean).join(", ")));
+    // A card: edition on the top right, the name in the middle, the year in the bottom corner.
+    const kind = editionField && value(p, editionField), tab = kind && make("span", "edition", brief(editionField, kind));
+    if (tab) { tab.title = kind; tab.style.setProperty("--tab", TABS[Math.max(0, choicesOf(data, editionField.id).indexOf(kind)) % TABS.length]); }
+    const b = make("button", "pin", make("span", "pic", p.photo ? photo(small(p.photo)) : make("span", "nophoto", "No photo")), tab || null, make("b", "", p.name),
+      make("span", "year", yearField ? value(p, yearField) : ""));
     b.type = "button"; b.onclick = () => view(p.id);
     return make("li", "", b);
   }));
