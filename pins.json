@@ -298,6 +298,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6mo1o6obp3-my6mo1o7.jpg"
+  },
+  {
+   "id": "my6mq4wji667",
+   "added": "2026-12-28",
+   "name": "Kermit and Fozzie as Hatbox Ghost",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3",
+     "tmy6mprm2jrxo"
+    ],
+    "year": "2025",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6mq4wji667-my6mq4wk.jpg"
   }
  ],
  "tags": {
@@ -341,6 +356,10 @@
    {
     "id": "tmy6lqov3jhv5",
     "name": "Mickey and Friends"
+   },
+   {
+    "id": "tmy6mprm2jrxo",
+    "name": "Haunted Mansion"
    }
   ]
  },
