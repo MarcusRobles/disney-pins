@@ -150,6 +150,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6lgrfei35n-my6lgrff.jpg"
+  },
+  {
+   "id": "my6lipca3oxd",
+   "added": "2026-12-28",
+   "name": "Hocus Pocus Villain Spelltacular",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6kxwgrj3n5"
+    ],
+    "collection": "Halloween",
+    "year": "2024",
+    "edition": "LE - Limited Edition"
+   },
+   "photo": "photos/my6lipca3oxd-my6lipcb.jpg"
   }
  ],
  "tags": {
