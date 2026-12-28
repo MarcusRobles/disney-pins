@@ -91,3 +91,4 @@ dl{margin:0 0 1.2rem}dl div{display:flex;gap:1rem;padding:.55rem 0;border-bottom
 #sliders input::-moz-range-track{height:14px;border-radius:7px;background:var(--track);box-shadow:0 0 0 1px var(--line)}
 #sliders input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid #182536}
 #sliders input::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid #182536}
+textarea{grid-column:1/-1;width:100%;margin-top:.4rem;padding:.6rem .85rem;border:2px solid var(--line);border-radius:8px;background:var(--card);color:inherit;font:inherit;resize:vertical}

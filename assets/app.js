@@ -10,7 +10,10 @@ function paint(el, color) { // felt color, with dark or white lettering, whichev
   el.style.setProperty("--felt", hex); el.style.setProperty("--on", dark ? "#0d141d" : "#fff"); el.style.setProperty("--shade", dark ? "rgb(255 255 255/.35)" : "rgb(0 0 0/.22)");
   return el;
 }
-const TYPES = { text: "Text", number: "Number", yesno: "Yes or no", tag: "Tag list" };
+const TYPES = { text: "Text", number: "Number", yesno: "Yes or no", tag: "Tag list", choice: "Pick one" };
+// data.choices holds the options of each "Pick one" field. Lists show the part before " - ", such as LE.
+const choicesOf = (d, id) => (d.choices ??= {})[id] ??= [];
+const brief = (f, v) => f.type === "choice" ? v.split(" - ")[0] : v;
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const fold = s => String(s ?? "").normalize("NFD").replace(/\p{M}/gu, "").replace(/[’‘]/g, "'").toLowerCase();
 const count = n => n + (n === 1 ? " pin" : " pins");
@@ -80,7 +83,7 @@ function draw() {
   $("pinsHead").hidden = !data.pins.length && !here;
   $("pins").replaceChildren(...found.map(p => {
     const b = make("button", "pin", make("span", "pic", p.photo ? photo(small(p.photo)) : make("span", "nophoto", "No photo")), make("b", "", p.name),
-      make("span", "note", data.fields.filter(f => f.type !== "yesno").slice(0, 3).map(f => value(p, f)).filter(Boolean).join(", ")));
+      make("span", "note", data.fields.filter(f => f.type !== "yesno").slice(0, 4).map(f => brief(f, value(p, f))).filter(Boolean).join(", ")));
     b.type = "button"; b.onclick = () => view(p.id);
     return make("li", "", b);
   }));
@@ -229,7 +232,10 @@ function drawPinFields(values) {
     if (f.type === "tag") return tagPicker(f, values[f.id]);
     let input, list;
     if (f.type === "yesno") { input = make("select"); for (const v of ["", "Yes", "No"]) input.append(new Option(v || "Not set", v)); }
-    else {
+    else if (f.type === "choice") {
+      input = make("select"); input.append(new Option("Not set", ""));
+      for (const v of new Set([...choicesOf(data, f.id), values[f.id]].filter(Boolean))) input.append(new Option(v, v));
+    } else {
       input = make("input"); input.autocomplete = "off"; input.maxLength = 500;
       if (f.type === "number") input.inputMode = "decimal";
       else { // suggest values already used, so the same collection is spelled the same way
@@ -388,11 +394,13 @@ $("deleteBoard").onclick = async () => {
 /* ---------- fields form ---------- */
 let removed = [];
 function fieldRow(f) {
-  const name = make("input"), type = make("select"), x = make("button", "link danger", "Remove"), row = make("div", "fieldRow", name, type, x);
+  const name = make("input"), type = make("select"), x = make("button", "link danger", "Remove"), list = make("textarea"), row = make("div", "fieldRow", name, type, list, x);
+  list.ariaLabel = "Choices, one on each line"; list.placeholder = "Choices, one on each line"; list.value = f ? choicesOf(data, f.id).join("\n") : ""; list.rows = Math.max(3, Math.min(8, list.value.split("\n").length));
+  type.onchange = () => { list.hidden = type.value !== "choice"; };
   row.dataset.id = f?.id || "f" + newId(); row.dataset.old = f ? "1" : "";
   name.value = f?.name || ""; name.ariaLabel = "Field name"; name.placeholder = "Such as Park"; name.maxLength = 40; name.autocomplete = "off";
   for (const [v, t] of Object.entries(TYPES)) type.append(new Option(t, v));
-  type.value = f?.type || "text"; type.ariaLabel = "Kind of field";
+  type.value = f?.type || "text"; type.onchange(); type.ariaLabel = "Kind of field";
   x.type = "button"; x.ariaLabel = "Remove " + (f?.name || "field");
   x.onclick = () => {
     const n = f ? data.pins.filter(p => value(p, f) !== "").length : 0;
@@ -406,7 +414,7 @@ function fieldsForm() { removed = []; $("fieldRows").replaceChildren(...data.fie
 $("addField").onclick = () => { const r = fieldRow(); $("fieldRows").append(r); r.firstChild.focus(); };
 $("fieldsForm").onsubmit = async e => {
   e.preventDefault();
-  const rows = [...$("fieldRows").children].map(r => ({ id: r.dataset.id, name: r.children[0].value.trim(), type: r.children[1].value, old: r.dataset.old })).filter(r => r.name || r.old);
+  const rows = [...$("fieldRows").children].map(r => ({ id: r.dataset.id, name: r.children[0].value.trim(), type: r.children[1].value, choices: [...new Set(r.children[2].value.split("\n").map(v => v.trim()).filter(Boolean))], old: r.dataset.old })).filter(r => r.name || r.old);
   const drop = [...removed];
   if (await busy(e.target, e.target.querySelector("[type=submit]"), "Saving…", async () => {
     if (rows.some(r => !r.name)) throw new Error("Give every field a name.");
@@ -418,6 +426,12 @@ $("fieldsForm").onsubmit = async e => {
         if (data.pins.some(p => value(p, was) !== "") || tagsOf(data, r.id).length) throw new Error(`${r.name} is already in use, so it cannot change to or from a tag list. Add a new field instead.`);
         continue;
       }
+      if (r.type === "choice") {
+        if (!r.choices.length) throw new Error(`Give ${r.name} at least one choice.`);
+        const lost = was && data.pins.map(p => value(p, was)).find(v => v !== "" && !r.choices.includes(v));
+        if (lost) throw new Error(`“${lost}” is still used on a pin. Keep it in the ${r.name} choices, or change that pin first.`);
+        continue;
+      }
       const n = r.type === "text" || r.type === "tag" ? 0 : data.pins.filter(p => { const v = value(p, r); return v !== "" && (r.type === "number" ? !Number.isFinite(Number(v)) : !["Yes", "No"].includes(v)); }).length;
       if (n) throw new Error(`${r.name} cannot change to that kind, because ${count(n)} would not fit it.`);
     }
@@ -425,7 +439,8 @@ $("fieldsForm").onsubmit = async e => {
       const mine = new Set([...rows.map(r => r.id), ...drop]);
       d.fields = [...rows.map(({ id, name, type }) => ({ id, name, type })), ...d.fields.filter(f => !mine.has(f.id))];
       for (const p of d.pins) for (const id of drop) if (p.fields) delete p.fields[id];
-      for (const id of drop) if (d.tags) delete d.tags[id];
+      for (const id of drop) { if (d.tags) delete d.tags[id]; if (d.choices) delete d.choices[id]; }
+      for (const r of rows) if (r.type === "choice") { choicesOf(d, r.id); d.choices[r.id] = r.choices; } else if (d.choices) delete d.choices[r.id];
     });
   })) {
     if ($("pinDialog").open) drawPinFields(pinValues());
