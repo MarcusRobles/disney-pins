@@ -432,6 +432,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6n6csyk7qi-my6n6csz.jpg"
+  },
+  {
+   "id": "my6n6y5glj8t",
+   "added": "2026-12-28",
+   "name": "Fozzy",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "Muppet Mystery Set",
+    "year": "2023",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6n6y5glj8t-my6n6y5h.jpg"
   }
  ],
  "tags": {
