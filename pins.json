@@ -327,6 +327,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6mrh6g7tj0-my6mrh6h.jpg"
+  },
+  {
+   "id": "my6mssvdl7s0",
+   "added": "2026-12-28",
+   "name": "Miss Piggy",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "Cast Lanyard",
+    "year": "2005",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6mssvdl7s0-my6mssvf.jpg"
   }
  ],
  "tags": {
