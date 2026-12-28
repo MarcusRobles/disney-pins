@@ -90,6 +90,21 @@
     "edition": "LE - Limited Edition"
    },
    "photo": "photos/my6l74iu1itf-my6l74iv.jpg"
+  },
+  {
+   "id": "my6la8r1xpxk",
+   "added": "2026-12-28",
+   "name": "Teacher’s Day 2026",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6l9bo9czxe"
+    ],
+    "collection": "Teachers Day",
+    "year": "2026",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6la8r1xpxk-my6la8r1.jpg"
   }
  ],
  "tags": {
@@ -105,6 +120,10 @@
    {
     "id": "tmy6l08751p9a",
     "name": "The Black Cauldron"
+   },
+   {
+    "id": "tmy6l9bo9czxe",
+    "name": "Pinocchio"
    }
   ]
  },
