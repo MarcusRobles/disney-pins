@@ -42,6 +42,19 @@
     ]
    },
    "photo": "photos/my67sp03emzf-my67sp03.jpg"
+  },
+  {
+   "id": "my6kyd6s6po8",
+   "added": "2026-12-28",
+   "name": "Hocus Pocus 30th Anniversary Pin",
+   "board": "my6kx3b79stt",
+   "fields": {
+    "franchise": [
+     "tmy6kxwgrj3n5"
+    ],
+    "year": "2023"
+   },
+   "photo": "photos/my6kyd6s6po8-my6kyd6t.jpg"
   }
  ],
  "tags": {
@@ -49,6 +62,10 @@
    {
     "id": "tmy683ouzr5n3",
     "name": "Muppets"
+   },
+   {
+    "id": "tmy6kxwgrj3n5",
+    "name": "Hocus Pocus"
    }
   ]
  }
