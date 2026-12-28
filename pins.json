@@ -596,6 +596,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6nfvi17w2f-my6nfvi2.jpg"
+  },
+  {
+   "id": "my6nh15hm6gd",
+   "added": "2026-12-28",
+   "name": "The Muppets 70th Anniversary",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "D23",
+    "year": "2025",
+    "edition": "LE - Limited Edition"
+   },
+   "photo": "photos/my6nh15hm6gd-my6nh15i.jpg"
   }
  ],
  "tags": {
