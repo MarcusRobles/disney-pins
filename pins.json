@@ -357,6 +357,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6mx2t99cro-my6mx2ta.jpg"
+  },
+  {
+   "id": "my6mywvvcs6k",
+   "added": "2026-12-28",
+   "name": "Muppet Vision 3D Glasses",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "Hidden Mickey",
+    "year": "2011",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6mywvvcs6k-my6mywvv.jpg"
   }
  ],
  "tags": {
