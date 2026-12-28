@@ -342,6 +342,21 @@
     "edition": "LR - Limited Release"
    },
    "photo": "photos/my6mssvdl7s0-my6mssvf.jpg"
+  },
+  {
+   "id": "my6mx2t99cro",
+   "added": "2026-12-28",
+   "name": "The Muppets - Family Collection",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "Family Collection",
+    "year": "2005",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6mx2t99cro-my6mx2ta.jpg"
   }
  ],
  "tags": {
