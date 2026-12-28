@@ -21,6 +21,11 @@
    "id": "my67sp03x91w",
    "name": "Muppets",
    "color": "navy"
+  },
+  {
+   "id": "my6kx3b79stt",
+   "name": "Holiday Board",
+   "color": "#ffffff"
   }
  ],
  "pins": [
