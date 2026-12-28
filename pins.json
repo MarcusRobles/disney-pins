@@ -447,6 +447,21 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6n6y5glj8t-my6n6y5h.jpg"
+  },
+  {
+   "id": "my6n7p7wjg8x",
+   "added": "2026-12-28",
+   "name": "Miss Piggy",
+   "board": "my67sp03x91w",
+   "fields": {
+    "franchise": [
+     "tmy683ouzr5n3"
+    ],
+    "collection": "Muppet Mystery Set",
+    "year": "2023",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6n7p7wjg8x-my6n7p7x.jpg"
   }
  ],
  "tags": {
