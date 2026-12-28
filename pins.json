@@ -36,6 +36,11 @@
    "id": "my6ohnr6e4j8",
    "name": "Fairy",
    "color": "#00ff00"
+  },
+  {
+   "id": "my6ovknpm89c",
+   "name": "Lion King",
+   "color": "#f2a21b"
   }
  ],
  "pins": [
@@ -895,6 +900,126 @@
     "edition": "OE - Open Edition (Card Pin)"
    },
    "photo": "photos/my6ojbm1tetp-my6ojbm1.jpg"
+  },
+  {
+   "id": "my6ovknrfg7r",
+   "added": "2026-12-28",
+   "name": "Scar and Ed",
+   "board": "my6ovknpm89c",
+   "fields": {
+    "franchise": [
+     "tmy6ovknq8y1b"
+    ],
+    "collection": "Disney Villains and Sidekicks 2025",
+    "year": "2025",
+    "edition": "OE - Open Edition (Card Pin)"
+   },
+   "photo": "photos/my6ovknrfg7r-my6ovknr.jpg"
+  },
+  {
+   "id": "my6ovknsfq5t",
+   "added": "2026-12-28",
+   "name": "Timon and Pumbaa Disney Rewards",
+   "board": "my6ovknpm89c",
+   "fields": {
+    "franchise": [
+     "tmy6ovknq8y1b"
+    ],
+    "collection": "Disney Visa Card Rewards",
+    "year": "2025",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6ovknsfq5t-my6ovkns.jpg"
+  },
+  {
+   "id": "my6ovkntei43",
+   "added": "2026-12-28",
+   "name": "The Lion King Happily Ever After Frame",
+   "board": "my6ovknpm89c",
+   "fields": {
+    "franchise": [
+     "tmy6ovknq8y1b"
+    ],
+    "collection": "Happily Ever After Frame Series",
+    "year": "2025",
+    "edition": "LE - Limited Edition"
+   },
+   "photo": "photos/my6ovkntei43-my6ovknt.jpg"
+  },
+  {
+   "id": "my6ovknu8vzo",
+   "added": "2026-12-28",
+   "name": "Father's Day 2025 - Mufasa and Simba",
+   "board": "my6ovknpm89c",
+   "fields": {
+    "franchise": [
+     "tmy6ovknq8y1b"
+    ],
+    "collection": "Father's Day",
+    "year": "2025",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6ovknu8vzo-my6ovknu.jpg"
+  },
+  {
+   "id": "my6ovknv86fs",
+   "added": "2026-12-28",
+   "name": "Simba and Nala with Zebras",
+   "board": "my6ovknpm89c",
+   "fields": {
+    "franchise": [
+     "tmy6ovknq8y1b"
+    ],
+    "collection": "I Just Can't Wait to be King Mystery Pack",
+    "year": "2023",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6ovknv86fs-my6ovknv.jpg"
+  },
+  {
+   "id": "my6ovknwpyph",
+   "added": "2026-12-28",
+   "name": "Zazu Flying",
+   "board": "my6ovknpm89c",
+   "fields": {
+    "franchise": [
+     "tmy6ovknq8y1b"
+    ],
+    "collection": "Feathered Friends Mystery Collection",
+    "year": "2021",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6ovknwpyph-my6ovknw.jpg"
+  },
+  {
+   "id": "my6ovknxttl5",
+   "added": "2026-12-28",
+   "name": "Simba D23 Gold Member",
+   "board": "my6ovknpm89c",
+   "fields": {
+    "franchise": [
+     "tmy6ovknq8y1b"
+    ],
+    "collection": "D23 Gold Member 2025 Gift",
+    "year": "2025",
+    "edition": "LR - Limited Release"
+   },
+   "photo": "photos/my6ovknxttl5-my6ovknx.jpg"
+  },
+  {
+   "id": "my6ovknyk7a5",
+   "added": "2026-12-28",
+   "name": "Father's Day 2013 - Mufasa and Simba",
+   "board": "my6ovknpm89c",
+   "fields": {
+    "franchise": [
+     "tmy6ovknq8y1b"
+    ],
+    "collection": "Father's Day",
+    "year": "2013",
+    "edition": "LE - Limited Edition"
+   },
+   "photo": "photos/my6ovknyk7a5-my6ovkny.jpg"
   }
  ],
  "tags": {
@@ -950,6 +1075,10 @@
    {
     "id": "tmy6ojblilst8",
     "name": "Disney Fairies"
+   },
+   {
+    "id": "tmy6ovknq8y1b",
+    "name": "The Lion King"
    }
   ]
  },
