@@ -55,6 +55,8 @@ function draw() {
   $("search").placeholder = here ? "Search this board" : "Search pins";
   $("search").ariaLabel = $("search").placeholder;
 
+  $("dash").hidden = !!here || !!q || !data.pins.length;
+  drawDashboard();
   $("boardsBox").hidden = !!here || !!q || !data.boards.length;
   $("boards").replaceChildren(...data.boards.map(b => {
     const mine = data.pins.filter(p => p.board === b.id), shown = mine.filter(p => p.photo).slice(-6).reverse();
@@ -91,6 +93,41 @@ function draw() {
     : here ? "This board is empty. Add a pin to start it." : data.boards.length ? "Your boards are ready. Add your first pin." : "Add a board to start, such as one for a park, a movie or a trip.";
   $("editTags").hidden = !data.fields.some(f => f.type === "tag");
   $("connect").textContent = GitHub.connected ? "Disconnect this device" : "Connect this device to add pins";
+}
+
+// One bar chart for each "Pick one" and tag field. A pin with two tags counts once under each.
+const FEW = 6, opened = new Set();
+function drawDashboard() {
+  const charts = ["choice", "tag"].flatMap(type => data.fields.filter(f => f.type === type)).map(f => {
+    const n = new Map((f.type === "choice" ? choicesOf(data, f.id) : tagsOf(data, f.id).map(t => t.name)).map(v => [v, 0]));
+    let blank = 0;
+    for (const p of data.pins) for (const v of values(p, f)) if (v === "") blank++; else n.set(v, (n.get(v) || 0) + 1);
+    let rows = [...n];
+    if (f.type === "tag") rows = rows.filter(r => r[1]).sort((a, b) => b[1] - a[1] || byName(a[0], b[0]));
+    const all = rows.length, long = f.type === "tag" && all > FEW + 1;
+    if (long && !opened.has(f.id)) rows = rows.slice(0, FEW);
+    if (blank) rows.push(["Not set", blank, "none"]);
+    const top = Math.max(1, ...n.values(), blank);
+    const list = make("ul", "", ...rows.map(([name, k, pick = "=" + name]) => {
+      const fill = make("span", "fill"), row = make(k ? "button" : "div", "bar", make("span", "", name), make("b", "", k), make("span", "track", fill));
+      fill.style.width = k / top * 100 + "%";
+      if (k) {
+        row.type = "button"; row.ariaLabel = `${name}: ${count(k)}. Show them`;
+        row.onclick = () => { filters = { [f.id]: pick }; draw(); $("pinsBox").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+      }
+      return make("li", "", row);
+    }));
+    const box = make("div", "chart", make("h3", "", "Pins by " + f.name.toLowerCase()), list);
+    if (!rows.length) box.append(make("p", "note", "Nothing tagged yet."));
+    if (long) {
+      const more = make("button", "link", opened.has(f.id) ? "Show fewer" : `Show all ${all}`); more.type = "button"; more.setAttribute("aria-expanded", String(opened.has(f.id)));
+      more.onclick = () => { opened.has(f.id) ? opened.delete(f.id) : opened.add(f.id); draw(); document.querySelector(`[data-chart="${f.id}"] .link`)?.focus({ preventScroll: true }); };
+      box.append(more);
+    }
+    box.dataset.chart = f.id; return box;
+  });
+  $("charts").replaceChildren(...charts);
+  if (!charts.length) $("dash").hidden = true;
 }
 
 function drawFilters(pins) {
